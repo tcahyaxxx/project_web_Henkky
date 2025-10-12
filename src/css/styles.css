@@ -1114,5 +1114,42 @@ font-size: var(--small-font-size);
   body{
     zoom: 1.3;
   }
-  
+  .nav__menu {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.nav__list {
+  display: flex;
+  gap: 2rem;
+}
+
+.cart-btn {
+  margin-left: 2rem;
+  font-weight: bold;
+  color: #fff;
+  display: flex;
+  align-items: center;
+  gap: 5px;
+}
+.cart-btn i {
+  font-size: 1.2rem;
+}
+/* ==================== CART BUTTON ==================== */
+.cart-btn {
+  color: var(--white-color) !important;  /* paksa jadi putih */
+  font: var(--font-medium) var(--h1-font-size) var(--second-font);
+  line-height: 110%;
+  transition: color .4s;
+  display: flex;
+  align-items: center;
+  gap: .25rem;
+  text-decoration: none; /* hilangkan underline */
+}
+
+.cart-btn:hover {
+  color: var(--first-color) !important; /* saat hover jadi hijau */
+}
+
 }

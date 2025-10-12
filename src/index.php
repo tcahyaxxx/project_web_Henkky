@@ -1,4 +1,6 @@
 <?php
+session_start();
+
 $host = "mysql-21d1be3d-henkkytc-8bbc.f.aivencloud.com";
 $port = 17810;
 $user = "avnadmin";
@@ -17,10 +19,121 @@ try {
 }
 
 // Query ambil data produk
-$sql = "SELECT nama_menu, harga, gambar, deskripsi FROM Menu";
+$sql = "SELECT nama_menu, harga, gambar FROM Menu";
 $stmt = $pdo->query($sql);
 $menu = $stmt ? $stmt->fetchAll() : [];
+
+// Hitung isi cart
+$total_items = 0;
+if (!empty($_SESSION['cart'])) {
+    foreach ($_SESSION['cart'] as $item) {
+        $total_items += $item['qty'];
+    }
+}
 ?>
+<?php
+
+// Ganti bagian notifikasi di index.php dengan kode ini:
+$notification = $_SESSION['notification'] ?? null;
+$notification_type = $_SESSION['notification_type'] ?? 'success';
+unset($_SESSION['notification'], $_SESSION['notification_type']);
+
+if ($notification): ?>
+<!-- Notification Toast -->
+<div class="notification-toast" id="notification" style="
+    position: fixed;
+    top: 80px;
+    right: 20px;
+    z-index: 10000;
+    background: linear-gradient(135deg, #2ab573, #1e8a5a);
+    color: white;
+    padding: 16px 20px;
+    border-radius: 12px;
+    box-shadow: 0 8px 24px rgba(42, 181, 115, 0.4);
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    min-width: 300px;
+    animation: slideInRight 0.5s ease-out;
+    font-family: 'Montserrat', sans-serif;
+    font-weight: 500;
+">
+    <!-- Icon -->
+    <div style="
+        width: 24px;
+        height: 24px;
+        background: rgba(255,255,255,0.2);
+        border-radius: 50%;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 14px;
+    ">✓</div>
+    
+    <!-- Message -->
+    <span style="flex: 1;"><?= htmlspecialchars($notification) ?></span>
+    
+    <!-- Close Button -->
+    <button onclick="closeNotification()" style="
+        background: none;
+        border: none;
+        color: white;
+        font-size: 20px;
+        cursor: pointer;
+        opacity: 0.8;
+        padding: 0;
+        width: 24px;
+        height: 24px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        border-radius: 50%;
+        transition: all 0.2s ease;
+    " onmouseover="this.style.opacity='1'; this.style.background='rgba(255,255,255,0.2)'" 
+       onmouseout="this.style.opacity='0.8'; this.style.background='none'">&times;</button>
+</div>
+
+<style>
+@keyframes slideInRight {
+    from {
+        opacity: 0;
+        transform: translateX(100%);
+    }
+    to {
+        opacity: 1;
+        transform: translateX(0);
+    }
+}
+
+@keyframes slideOutRight {
+    from {
+        opacity: 1;
+        transform: translateX(0);
+    }
+    to {
+        opacity: 0;
+        transform: translateX(100%);
+    }
+}
+</style>
+
+<script>
+function closeNotification() {
+    const notification = document.getElementById('notification');
+    if (notification) {
+        notification.style.animation = 'slideOutRight 0.3s ease-out';
+        setTimeout(() => {
+            notification.remove();
+        }, 300);
+    }
+}
+
+// Auto hide setelah 4 detik
+setTimeout(() => {
+    closeNotification();
+}, 4000);
+</script>
+<?php endif; ?>
 
 <!DOCTYPE html>
    <html lang="en">
@@ -45,44 +158,33 @@ $menu = $stmt ? $stmt->fetchAll() : [];
    <body>
       <!--==================== HEADER ====================-->
       <header class="header" id="header">
-         <nav class="nav container">
-            <a href="#" class="nav__logo">STARCOFFE</a>
+  <nav class="nav container">
+    <a href="#" class="nav__logo">BESKEM'S</a>
 
-            <div class="nav__menu" id="nav-menu">
-               <ul class="nav__list">
-                  <li>
-                     <a href="#home" class="nav__link">HOME</a>
-                  </li>
+    <div class="nav__menu" id="nav-menu">
+      <ul class="nav__list">
+        <li><a href="#home" class="nav__link">Home</a></li>
+        <li><a href="#popular" class="nav__link">Popular</a></li>
+        <li><a href="#about" class="nav__link">About Us</a></li>
+        <li><a href="#products" class="nav__link">Products</a></li>
+        <li><a href="#contact" class="nav__link">Contact</a></li>
+       <li><a href="cart.php" class="nav__link">🛒 Cart (<?= $total_items ?>)</a></li>
 
-                  <li>
-                     <a href="#popular" class="nav__link">POPULAR</a>
-                  </li>
+        <?php if (isset($_SESSION['user'])): ?>
+          <li class="nav__link">👋 Halo, <?= htmlspecialchars($_SESSION['user']['nama']) ?></li>
+          <li><a href="logout.php" class="nav__link">Logout</a></li>
+        <?php else: ?>
+          <li><a href="auth.php?mode=login" class="nav__link">Login</a></li>
+        <?php endif; ?>
+      </ul>
+      <i class="ri-close-line nav__close" id="nav-close"></i>
+    </div>
 
-                  <li>
-                     <a href="#about" class="nav__link">ABOUT US</a>
-                  </li>
-
-                  <li>
-                     <a href="#products" class="nav__link">PRODUCTS</a>
-                  </li>
-                  <li>
-                     <a href="#contact" class="nav__link">CONTACT</a>
-                  </li>
-               </ul>
-
-               <!--close button -->
-               <div class="nav__close" id="nav-close">
-                  <i class="ri-close-large-line"></i>
-               </div>
-            </div>
-
-            <!-- toggle button -->
-             <div class="nav__toggle" id="nav-toggle">
-               <i class="ri-apps-2-fill"></i>
-             </div>
-         </nav>
-      </header>
-
+    <div class="nav__toggle" id="nav-toggle">
+      <i class="ri-menu-line"></i>
+    </div>
+  </nav>
+</header>
       <!--==================== MAIN ====================-->
       <main class="main">
          <!--==================== HOME ====================-->
@@ -192,7 +294,7 @@ $menu = $stmt ? $stmt->fetchAll() : [];
                   <h2 class="section__title">LEARN MORE <br> ABOUT US</h2>
 
                   <p class="about__description">
-                     Welcome to StarCoffee, where coffee is pure passion. 
+                     Welcome to Beskem', where coffee is pure passion. 
                      From bean to cup, we are dedicated to delivering 
                      excellence in every sip. Join us on a journey of 
                      flavor and quality, crafted with love to create the 
@@ -211,8 +313,8 @@ $menu = $stmt ? $stmt->fetchAll() : [];
             </div>
          </section>
 
-         <!--==================== PRODUCTS ====================-->
-         <section class="products section" id="products">
+<!--==================== PRODUCTS ====================-->
+<section class="products section" id="products">
     <h2 class="section__title">THE MOST <br> REQUESTED</h2>
 
     <div class="products__container container grid">
@@ -234,15 +336,22 @@ $menu = $stmt ? $stmt->fetchAll() : [];
                         <h3 class="products__name">
                             <?= htmlspecialchars($row['nama_menu']) ?>
                         </h3>
-                        <span class="products__price">
-                            Rp<?= number_format($row['harga'], 0, ',', '.') ?>
-                        </span>
-                        <p class="products__desc">
-                            <?= htmlspecialchars($row['deskripsi']) ?>
-                        </p>
-                        <button class="products__bottom">
-                            <i class="ri-shopping-bag-3-fill"></i>
-                        </button>
+                        
+                        <!-- Container untuk harga dan tombol dalam satu baris -->
+                        <div style="display: flex; align-items: center; justify-content: space-between; margin-top: 1.25rem;">
+                            <span class="products__price">
+                                Rp<?= number_format($row['harga'], 0, ',', '.') ?>
+                            </span>
+                            
+                            <form action="tambah_cart.php" method="post" style="margin: 0;">
+                                <input type="hidden" name="nama_menu" value="<?= htmlspecialchars($row['nama_menu']) ?>">
+                                <input type="hidden" name="harga" value="<?= $row['harga'] ?>">
+                                <input type="hidden" name="gambar" value="<?= htmlspecialchars($row['gambar']) ?>">
+                                <button type="submit" class="products__button">
+                                    <i class="ri-shopping-bag-3-fill"></i>
+                                </button>
+                            </form>
+                        </div>
                     </div>
                 </article>
             <?php endforeach; ?>
@@ -279,8 +388,7 @@ $menu = $stmt ? $stmt->fetchAll() : [];
                      <h3 class="contact__title">Location</h3>
 
                      <address class="contact__addess">
-                        Lima - Sun City - Peru <br>
-                        Av. Moon #4321
+                        PAKUNDEN - KEDIRI <br>
                      </address>
 
                      <a href="https://maps.app.goo.gl/MAmMDxUBFXBSUzLH7" class="contact__map">
@@ -295,8 +403,8 @@ $menu = $stmt ? $stmt->fetchAll() : [];
                      <h3 class="contact__title">Delivery</h3>
 
                      <address class="contact__address">
-                        +00-987-7654-321 <br>
-                        +11-012345
+                        081932950241 <br>
+                        081230538521
                      </address>
                   </div>
 
@@ -304,8 +412,8 @@ $menu = $stmt ? $stmt->fetchAll() : [];
                      <h3 class="contact__title">Attention</h3>
 
                      <address class="contact__address">
-                        Monday - Saturday <br> 
-                        9AM - 10PM
+                        SETIAP HARI <br> 
+                        24 JAM
                      </address>
                   </div>
                </div>
@@ -378,5 +486,3 @@ $menu = $stmt ? $stmt->fetchAll() : [];
       <script src="js/main.js"></script>
    </body>
 </html>
-
-<!-- baru -->
