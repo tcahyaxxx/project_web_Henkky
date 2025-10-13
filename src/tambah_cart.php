@@ -17,7 +17,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     if ($nama_menu === '' || $harga <= 0) {
         $_SESSION['notification'] = "Data menu tidak valid.";
         $_SESSION['notification_type'] = "error";
-        header("Location: index.php");
+        header("Location: index.php#products");
         exit;
     }
 
@@ -43,14 +43,14 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     }
 
     // Set notifikasi sukses
-    $_SESSION['notification'] = "$nama_menu telah ditambahkan ke keranjang.";
+    $_SESSION['notification'] = htmlspecialchars($nama_menu) . " telah ditambahkan ke keranjang.";
     $_SESSION['notification_type'] = "success";
 
-    // Redirect kembali ke halaman utama
-    header("Location: index.php");
+    // Redirect kembali ke halaman produk dengan anchor
+    header("Location: index.php#products");
     exit;
 }
 
 // Jika bukan POST, kembalikan ke index
-header("Location: index.php");
+header("Location: index.php#products");
 exit;
