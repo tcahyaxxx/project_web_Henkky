@@ -391,7 +391,7 @@ setTimeout(() => {
                         PAKUNDEN - KEDIRI <br>
                      </address>
 
-                     <a href="https://maps.app.goo.gl/MAmMDxUBFXBSUzLH7" class="contact__map">
+                     <a href="https://maps.app.goo.gl/tcTPH96e9UbUMW866" class="contact__map">
                         <i class="ri-map-pin-2-fill"></i>
                         <span>View On Map</span>
                      </a>
@@ -404,7 +404,6 @@ setTimeout(() => {
 
                      <address class="contact__address">
                         081932950241 <br>
-                        081230538521
                      </address>
                   </div>
 
