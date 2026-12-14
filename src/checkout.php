@@ -583,7 +583,7 @@ $total_akhir = $total_setelah_diskon + $ppn;
                 
                 <?php if (!$isLoggedIn): ?>
                 <div class="login-prompt">
-                    💡 <strong>Sudah punya akun?</strong> <a href="member_auth.php">Login di sini</a> untuk mendapatkan diskon 10%!
+                    <strong>Sudah punya akun?</strong> <a href="member_auth.php">Login di sini</a> untuk mendapatkan diskon 10%!
                 </div>
                 <?php endif; ?>
                 
@@ -698,7 +698,7 @@ $total_akhir = $total_setelah_diskon + $ppn;
             
             <div class="sidebar">
                 <div class="order-summary-header">
-                    <h2>🧾 Ringkasan Pesanan</h2>
+                    <h2>Ringkasan Pesanan</h2>
                 </div>
                 
                 <div class="cart-items">
