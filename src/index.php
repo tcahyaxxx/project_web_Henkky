@@ -4,6 +4,26 @@ session_start();
 require_once __DIR__ . '/koneksi.php';
 
 // Query ambil data produk
+$sql = "SELECT nama_menu, harga, gambar FROM Menu";
+$stmt = $pdo->query($sql);
+$menu = $stmt ? $stmt->fetchAll() : [];
+
+// Hitung isi cart
+$total_items = 0;
+
+if (!empty($_SESSION['cart'])) {
+    foreach ($_SESSION['cart'] as $item) {
+        $total_items += $item['qty'];
+    }
+}
+?>
+
+$host = "mysql-21d1be3d-henkkytc-8bbc.f.aivencloud.com";
+$port = 17810;
+$user = "avnadmin";
+$pass = "AVNS_2xlsldcrdVN4TROv3nR";
+$db   = "defaultdb"; 
+>>>>>>> 40c31a64272672d1816caaffc2f8da54d58710c9
 
 try {
     // Koneksi pakai PDO
